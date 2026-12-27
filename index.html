@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2b">
+<title>ВИЧ в Казахстане — эпидемиологический счётчик</title>
+<style>
+:root{--bg:#0b1422;--panel:#111f31;--panel2:#17283d;--text:#f4f7fb;--muted:#a9b8ca;--line:#294057;--accent:#77d6c3;--accent2:#8bb8ff;--warn:#f0c77b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1a3047 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 22px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:34px}.brand{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:750}.date{font-size:13px;color:var(--muted)}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.04;letter-spacing:-.04em;margin:0 0 12px;max-width:760px}.lead{color:var(--muted);max-width:700px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}.card{background:linear-gradient(145deg,rgba(23,40,61,.96),rgba(15,29,46,.96));border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 18px 50px #0002}
+.eyebrow{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:700}.big{font-size:clamp(48px,8vw,82px);font-weight:780;letter-spacing:-.06em;line-height:1.08;font-variant-numeric:tabular-nums;margin:12px 0 4px}.sub{color:var(--muted);font-size:14px}.live{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:24px}.metric{background:#0b1727a8;border:1px solid #263d54;border-radius:15px;padding:15px}.metric strong{display:block;font-size:25px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.metric span{color:var(--muted);font-size:12px}
+.actual{font-size:44px;font-weight:750;letter-spacing:-.05em;margin:10px 0 2px;font-variant-numeric:tabular-nums}.tag{display:inline-block;border:1px solid #396b63;color:var(--accent);padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.note{border-left:3px solid var(--warn);padding:12px 15px;background:#3a3020a1;border-radius:0 12px 12px 0;color:#f5e5c4;font-size:13px;margin-top:18px}
+section{margin-top:18px}.section-title{font-size:21px;letter-spacing:-.02em;margin:0 0 14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bars{display:flex;align-items:end;gap:12px;height:190px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:8px}.bar{width:min(54px,72%);border-radius:9px 9px 3px 3px;background:linear-gradient(180deg,var(--accent2),#466c9b);min-height:4px}.bar-label{font-size:12px;color:var(--muted)}.bar-value{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:16px}.compare .v{font-size:30px;font-weight:750;font-variant-numeric:tabular-nums}.compare small{display:block;color:var(--muted);font-size:12px}.change{font-size:18px;color:var(--accent);font-weight:750}
+.method{color:var(--muted);font-size:14px}.method strong{color:var(--text)}a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}.sources li{margin:8px 0;color:var(--muted);font-size:14px}.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid,.two{grid-template-columns:1fr}.card{padding:20px}.metrics{grid-template-columns:1fr 1fr}.compare .v{font-size:25px}}
+
+.map-legend{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin:16px 0 12px}.map-legend i{width:24px;height:10px;border-radius:4px;display:inline-block}
+.tilemap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;max-width:820px;margin:0 auto}
+.region{border:1px solid #54718a;background:#23415b;color:#f4f7fb;border-radius:10px;padding:10px 7px;min-height:62px;font-size:11px;line-height:1.2;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px;transition:transform .15s,border-color .15s}
+.region b{font-size:15px;font-variant-numeric:tabular-nums}.region[style*="--v:2"]{background:#356b83}.region[style*="--v:3"]{background:#4b9b9a}.region[style*="--v:4"]{background:#287b77}.region.city{outline:1px solid var(--accent);outline-offset:1px}.region:hover,.region:focus{transform:translateY(-2px);border-color:white;outline:2px solid var(--accent)}
+.region:nth-child(1){grid-column:1;grid-row:2}.region:nth-child(2){grid-column:2;grid-row:3}.region:nth-child(3){grid-column:1;grid-row:4}.region:nth-child(4){grid-column:3;grid-row:1}.region:nth-child(5){grid-column:4;grid-row:1}.region:nth-child(6){grid-column:4;grid-row:2}.region:nth-child(7){grid-column:5;grid-row:2}.region:nth-child(8){grid-column:4;grid-row:3}.region:nth-child(9){grid-column:3;grid-row:4}.region:nth-child(10){grid-column:1;grid-row:5}.region:nth-child(11){grid-column:2;grid-row:5}.region:nth-child(12){grid-column:3;grid-row:5}.region:nth-child(13){grid-column:4;grid-row:5}.region:nth-child(14){grid-column:5;grid-row:5}.region:nth-child(15){grid-column:6;grid-row:3}.region:nth-child(16){grid-column:6;grid-row:4}.region:nth-child(17){grid-column:6;grid-row:5}.region:nth-child(18){grid-column:6;grid-row:6}.region:nth-child(19){grid-column:4;grid-row:4}.region:nth-child(20){grid-column:3;grid-row:6}
+.map-detail{margin-top:14px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:14px;min-height:48px}
+.map-alert{margin-top:12px;background:#3a3020a1;border-left:3px solid var(--warn);padding:13px 15px;border-radius:0 12px 12px 0;color:#f5e5c4;font-size:13px}
+@media(max-width:600px){.tilemap{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.region{font-size:10px;min-height:58px;padding:7px 4px}.region b{font-size:14px}
+.region:nth-child(n){grid-column:auto;grid-row:auto}.region:nth-child(1){grid-column:1}.region:nth-child(4){grid-column:2}.region:nth-child(5){grid-column:3}.region:nth-child(6){grid-column:4}.region:nth-child(7){grid-column:4}.region:nth-child(18){grid-column:4}.region:nth-child(19){grid-column:3}.region:nth-child(20){grid-column:2}}
+
+
+.counter-shell{margin-top:20px;padding:22px 18px 17px;border-radius:18px;border:1px solid #31516a;background:radial-gradient(ellipse at 50% 0%,#24445b 0,transparent 70%),#091727;box-shadow:inset 0 1px 0 #ffffff0d,0 12px 35px #0003}
+.counter-label{text-align:center;color:#b9c9d8;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+.odometer{display:flex;align-items:baseline;justify-content:center;gap:2px;margin:9px 0 8px;font-size:clamp(46px,8vw,78px);font-weight:850;letter-spacing:-.065em;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 0 24px #77d6c333}
+.odometer #estimate{color:#f7fbff}.odometer .decimal{font-size:.46em;letter-spacing:-.035em;color:var(--accent);font-weight:700}
+.counter-foot{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-size:12px;margin:12px 0 18px}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 #77d6c366;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #77d6c366}70%{box-shadow:0 0 0 9px #77d6c300}100%{box-shadow:0 0 0 0 #77d6c300}}
+.progress-track{height:9px;background:#1b3044;border-radius:99px;overflow:hidden;border:1px solid #29445b}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#4a9e9a,#8de0c2);border-radius:99px;box-shadow:0 0 16px #77d6c366;transition:width .25s linear}
+.progress-caption{display:flex;justify-content:space-between;gap:10px;color:#91a7bb;font-size:11px;margin-top:8px}
+.progress-caption strong{color:#d8e6f0;font-variant-numeric:tabular-nums}
+
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">Эпидемиологический мониторинг · Казахстан</div>
+    <div class="date" id="clock">Время: —</div>
+  </div>
+  <h1>ВИЧ в Казахстане</h1>
+  <p class="lead">Официальная статистика зарегистрированных диагнозов и отдельная математическая модель для наглядного отображения динамики.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="live"><span class="dot"></span> Модельная оценка · обновляется каждую секунду</div>
+      <div class="counter-shell">
+        <div class="counter-label">Модельное накопленное значение</div>
+        <div class="odometer" aria-live="off">
+          <span id="estimate">—</span><span class="decimal" id="decimal">.00</span>
+        </div>
+        <div class="counter-foot"><span class="pulse-dot"></span><span id="increment-label">Модель непрерывно пересчитывается</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-caption"><span>До следующей целой единицы</span><strong id="next-unit">—</strong></div>
+      </div>
+      <div class="sub" style="margin-top:16px">Расчётное значение с 1 ноября 2026 года при условном равномерном распределении регистрации.</div>
+      <div class="metrics">
+        <div class="metric"><strong>≈ 9,01</strong><span>случая в день — среднее за январь–октябрь</span></div>
+        <div class="metric"><strong>≈ 0,375</strong><span>случая в час — арифметический эквивалент</span></div>
+      </div>
+      <div class="note"><strong>Важно:</strong> это не число фактически выявленных случаев после октября и не число новых заражений. Это иллюстрация линейной экстраполяции. Реальная регистрация не происходит равномерно.</div>
+    </article>
+
+    <article class="card">
+      <div class="eyebrow">Последняя официальная опорная цифра</div>
+      <div class="actual">2 738</div>
+      <div class="sub">Зарегистрировано за январь–октябрь 2026 года</div>
+      <div style="margin-top:18px"><span class="tag">−6% к 2025 году</span></div>
+      <div class="compare">
+        <div><div class="v">2 912</div><small>Янв–окт 2025</small></div>
+        <div class="change">→</div>
+        <div><div class="v">2 738</div><small>Янв–окт 2026</small></div>
+      </div>
+      <p class="sub" style="margin-top:18px">Разница: −174 зарегистрированных случая за сопоставимый период.</p>
+    </article>
+  </div>
+
+  <section class="two">
+    <article class="card">
+      <h2 class="section-title">Годовая динамика</h2>
+      <div class="sub">Зарегистрированные случаи ВИЧ, полные календарные годы</div>
+      <div class="bars" aria-label="Столбчатая диаграмма годовых случаев">
+        <div class="bar-wrap"><div class="bar-value">3 877</div><div class="bar" style="height:100%"></div><div class="bar-label">2022</div></div>
+        <div class="bar-wrap"><div class="bar-value">3 862</div><div class="bar" style="height:99.6%"></div><div class="bar-label">2023</div></div>
+        <div class="bar-wrap"><div class="bar-value">3 811</div><div class="bar" style="height:98.3%"></div><div class="bar-label">2024</div></div>
+        <div class="bar-wrap"><div class="bar-value">3 426</div><div class="bar" style="height:88.4%"></div><div class="bar-label">2025</div></div>
+      </div>
+      <p class="sub" style="margin-top:12px">2026 год пока показан отдельно: доступны данные только за январь–октябрь.</p>
+    </article>
+    <article class="card">
+      <h2 class="section-title">Методология</h2>
+      <div class="method">
+        <p><strong>База:</strong> 2 738 случаев за 304 календарных дня (январь–октябрь 2026).</p>
+        <p><strong>Средний темп:</strong> 2 738 ÷ 304 = 9,0066 случая в день.</p>
+        <p><strong>Формула:</strong> 2 738 + (2 738 ÷ 304 × число прошедших дней после 31 октября).</p>
+        <p><strong>Часовой пояс:</strong> Asia/Almaty. Часы на странице отображаются по времени Казахстана.</p>
+        <p>При публикации новых официальных данных базовое значение и дату необходимо заменить; нельзя просто продолжать старую оценку поверх нового накопленного итога.</p>
+      </div>
+    </article>
+  </section>
+
+
+  <section class="card" id="regional-map">
+    <h2 class="section-title">Региональная карта зарегистрированных случаев</h2>
+    <p class="sub">Январь–октябрь 2026 года · абсолютное число впервые зарегистрированных случаев по регионам. Нажмите на регион, чтобы увидеть значение.</p>
+    <div class="map-legend">
+      <span>Меньше</span><i style="background:#23415b"></i><i style="background:#356b83"></i><i style="background:#4b9b9a"></i><i style="background:#78c9b0"></i><span>Больше</span>
+    </div>
+    <div class="tilemap" role="group" aria-label="Схематическая карта регионов Казахстана">
+      <button class="region" style="--v:1" data-name="Западно-Казахстанская область" data-n="54">ЗКО <b>54</b></button>
+      <button class="region" style="--v:2" data-name="Актюбинская область" data-n="52">Актюбинская <b>52</b></button>
+      <button class="region" style="--v:1" data-name="Атырауская область" data-n="49">Атырауская <b>49</b></button>
+      <button class="region" style="--v:2" data-name="Костанайская область" data-n="171">Костанайская <b>171</b></button>
+      <button class="region" style="--v:1" data-name="Северо-Казахстанская область" data-n="76">С-КО <b>76</b></button>
+      <button class="region" style="--v:2" data-name="Акмолинская область" data-n="105">Акмолинская <b>105</b></button>
+      <button class="region" style="--v:3" data-name="Павлодарская область" data-n="0">Павлодарская <b>н/д</b></button>
+      <button class="region" style="--v:4" data-name="Карагандинская область" data-n="319">Карагандинская <b>319</b></button>
+      <button class="region" style="--v:2" data-name="Улытауская область" data-n="25">Ұлытау <b>25</b></button>
+      <button class="region" style="--v:1" data-name="Мангистауская область" data-n="54">Мангистауская <b>54</b></button>
+      <button class="region" style="--v:2" data-name="Кызылординская область" data-n="44">Кызылординская <b>44</b></button>
+      <button class="region" style="--v:2" data-name="Туркестанская область" data-n="102">Туркестанская <b>102</b></button>
+      <button class="region" style="--v:2" data-name="Жамбылская область" data-n="127">Жамбылская <b>127</b></button>
+      <button class="region" style="--v:3" data-name="Алматинская область" data-n="240">Алматинская <b>240</b></button>
+      <button class="region" style="--v:4" data-name="Восточно-Казахстанская область" data-n="221">ВКО <b>221</b></button>
+      <button class="region" style="--v:1" data-name="Абайская область" data-n="29">Абай <b>29</b></button>
+      <button class="region" style="--v:1" data-name="Жетысуская область" data-n="53">Жетісу <b>53</b></button>
+      <button class="region city" style="--v:4" data-name="Алматы" data-n="460">Алматы <b>460</b></button>
+      <button class="region city" style="--v:3" data-name="Астана" data-n="295">Астана <b>295</b></button>
+      <button class="region city" style="--v:2" data-name="Шымкент" data-n="127">Шымкент <b>127</b></button>
+    </div>
+    <div class="map-detail" id="map-detail">Выберите регион на схеме, чтобы увидеть число зарегистрированных случаев.</div>
+    <div class="map-alert"><strong>Проверка полноты данных:</strong> опубликованные региональные значения суммируются в 2 656, тогда как национальный итог Минздрава — 2 738. Разница — 82 случая. Мы не распределяем её искусственно по регионам; Павлодарская область в найденной региональной публикации не указана. До получения полной официальной выгрузки карта считается предварительной.</div>
+    <p class="sub" style="margin-top:12px">Это схематическая карта-раскладка, а не географическая карта с точными границами областей. Цвет показывает абсолютное число случаев, поэтому он зависит также от численности населения региона.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Источники и ограничения</h2>
+    <ul class="sources">
+      <li><a href="https://www.gov.kz/org/dsm/press/news/details/1339536?lang=ru" target="_blank" rel="noopener">Министерство здравоохранения РК — сообщение от 30 ноября 2026 года</a>: 2 738 случаев за январь–октябрь 2026 года и сравнение с 2025 годом.</li>
+      <li><a href="https://stat.gov.kz/" target="_blank" rel="noopener">Бюро национальной статистики РК</a>: годовые показатели 2022–2025 годов.</li>
+    </ul>
+    <p class="method">Показатель отражает регистрацию/выявление диагноза, а не дату заражения. На него влияют охват и частота тестирования, доступность диагностики, обращаемость и задержка между заражением и выявлением. Не использовать модель для оценки индивидуального риска или фактического числа новых заражений.</p>
+  </section>
+  <div class="footer">Демонстрационная версия · Независимая визуализация открытых статистических данных · Не является официальным ресурсом Министерства здравоохранения РК.</div>
+</main>
+<script>
+(() => {
+  const base = 2738;
+  const dailyRate = base / 304;
+  // 00:00 on 1 November 2026 in Kazakhstan (UTC+5)
+  const anchor = Date.parse('2026-10-31T19:00:00Z');
+  const fmt = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:0});
+  const clockFmt = new Intl.DateTimeFormat('ru-RU', {
+    timeZone:'Asia/Almaty', day:'2-digit', month:'long', year:'numeric',
+    hour:'2-digit', minute:'2-digit', second:'2-digit'
+  });
+  function tick(){
+    const now = Date.now();
+    const elapsedDays = Math.max(0, (now-anchor)/86400000);
+    const value = base + dailyRate*elapsedDays;
+    const whole = Math.floor(value);
+    const fraction = value - whole;
+    document.getElementById('estimate').textContent = '≈ ' + fmt.format(whole);
+    document.getElementById('decimal').textContent = '.' + String(Math.floor(fraction*100)).padStart(2,'0');
+    // Fractional progress visualizes the mathematical interpolation, not actual case reports.
+    document.getElementById('progress-fill').style.width = (fraction*100).toFixed(2) + '%';
+    const remaining = (1-fraction)/dailyRate*24;
+    const hours = Math.floor(remaining);
+    const minutes = Math.floor((remaining-hours)*60);
+    document.getElementById('next-unit').textContent = String(hours).padStart(2,'0') + ' ч ' + String(minutes).padStart(2,'0') + ' мин';
+    document.getElementById('increment-label').textContent = 'Пересчёт в реальном времени · модель';
+    document.getElementById('clock').textContent = 'Время Казахстана: ' + clockFmt.format(new Date(now));
+  }
+  tick(); setInterval(tick,1000);
+
+  document.querySelectorAll('.region').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.dataset.n);
+      document.getElementById('map-detail').innerHTML = n
+        ? '<strong style="color:var(--text)">' + btn.dataset.name + '</strong> — <strong style="color:var(--accent)">' + n.toLocaleString('ru-RU') + '</strong> зарегистрированных случаев за январь–октябрь 2026 года.'
+        : '<strong style="color:var(--text)">' + btn.dataset.name + '</strong> — региональное значение отсутствует в найденной публикации; оно не приравнивается к нулю.';
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
